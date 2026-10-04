@@ -1,4 +1,4 @@
-﻿# 実験① CSVログ（STEP 4）
+# 実験① CSVログ（STEP 4）
 
 ## 保存場所
 
@@ -49,3 +49,8 @@ Windows Editorでは通常ユーザーのAppData/LocalLow配下、Androidでは�
 
 背景が暗いため、通知の見せ方・色・文言の提示方法を後から調整します。
 STEP 4では見た目を変更しません。PC通信はSTEP 5で追加します。
+
+
+## Real-time PC export
+
+The local two-column CSV is retained. For live PC CSV export, reconnect recovery and exercise duration, see [PC log instructions](Experiment1-PCLogs.md). Rebuild the app to include this feature.

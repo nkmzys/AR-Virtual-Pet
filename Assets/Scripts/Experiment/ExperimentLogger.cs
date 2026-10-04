@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -14,6 +14,9 @@ namespace Experiment1
         public string LogFilePath { get; private set; }
         public bool IsLogging => writer != null;
         private StreamWriter writer;
+        private ExperimentLogRelay relay;
+        private string sessionId;
+        private long sequence;
 
         private void OnEnable()
         {
@@ -23,18 +26,22 @@ namespace Experiment1
                 Debug.LogError("[ExperimentLogger] Missing InterventionController; CSV logging is unavailable.", this);
                 return;
             }
+            sessionId = Guid.NewGuid().ToString("N");
+            sequence = 0;
+            relay = GetComponent<ExperimentLogRelay>();
+            if (relay == null) relay = gameObject.AddComponent<ExperimentLogRelay>();
+            controller.ExperimentEvent += WriteEvent;
             try
             {
                 string directory = Path.Combine(Application.persistentDataPath, "Experiment1", "Logs");
                 Directory.CreateDirectory(directory);
                 string fileName = "experiment1_" + DateTimeOffset.Now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture)
-                    + "_" + Guid.NewGuid().ToString("N") + ".csv";
+                    + "_" + sessionId + ".csv";
                 LogFilePath = Path.Combine(directory, fileName);
                 writer = new StreamWriter(new FileStream(LogFilePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read),
                     new UTF8Encoding(false));
                 writer.AutoFlush = true;
                 writer.WriteLine("timestamp,event");
-                controller.ExperimentEvent += WriteEvent;
                 Debug.Log("[ExperimentLogger] CSV: " + LogFilePath, this);
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
@@ -46,6 +53,7 @@ namespace Experiment1
 
         private void WriteEvent(string name, DateTimeOffset timestamp)
         {
+            relay?.RecordEvent(name, timestamp, sessionId, ++sequence);
             if (writer == null) return;
             try
             {
