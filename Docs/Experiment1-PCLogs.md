@@ -55,3 +55,10 @@ Port 5056 has PING/PONG keepalive. JSON lines are capped at 8192 bytes on the PC
 PC tests: `python -B -m unittest discover -s Tools/Experiment1/tests -v`.
 
 Editor integration: the common `ExperimentLogRelayVerifier` can run the active experiment Scene without saving changes or closing the Editor. It temporarily shortens Finish only during Play to test both logging paths, retains five offline events, restarts the relay, then waits for the PC receiver before completing. Results are stored in `Library/ExperimentLogRelay-result.txt`. Device/Wi-Fi checks remain separate.
+
+## Verification checkpoint (2026-10-04)
+
+- Five PC tests passed: reconnect/lost ACK replay, durable deduplication after receiver restart, CSV regeneration, retry after failed CSV export, conflicting ID rejection and timestamp-based duration.
+- Normal Unity Editor integration passed in Experiment1MobileAR using the actual PowerShell receiver command. Five offline events survived disabling/re-enabling the relay and were then recovered on PC. All thirteen events from both intervention paths were acknowledged. PC event timestamps and event order matched the local two-column CSV exactly, IDs were unique and sequences were 1 through 13. The test's accepted-to-completed interval was 68.286 seconds and was written to duration_seconds.
+- A transient Windows CSV replacement denial caused reconnect/retry and recovered without losing or duplicating an event.
+- Original uncommitted Scene/Prefab/settings contents in all worktrees were verified unchanged. No app was rebuilt for this checkpoint; Beam Pro/Wi-Fi verification is pending installation of a newly built APK. Pre-existing Windows Editor XREAL native-plugin errors remain outside this log feature.
