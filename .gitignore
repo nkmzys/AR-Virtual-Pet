@@ -84,3 +84,6 @@ crashlytics-build.properties
 # Unity-generated Burst and backup folders
 *_BurstDebugInformation_DoNotShip/
 *_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# VS Code extension installers are local tools, not project assets.
+*.vsix

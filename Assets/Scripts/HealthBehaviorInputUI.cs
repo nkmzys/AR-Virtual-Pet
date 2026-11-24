@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,7 +16,7 @@ public class HealthBehaviorInputUI : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureRuntimeUi()
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Experiment1Text") return;
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Experiment1Text" || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Experiment1ARGlasses") return;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (FindAnyObjectByType<HealthBehaviorNativePhoneUI>(
@@ -174,3 +174,4 @@ public class HealthBehaviorInputUI : MonoBehaviour
             && value >= 0f;
     }
 }
+
