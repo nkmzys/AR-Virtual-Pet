@@ -1973,7 +1973,7 @@ MonoBehaviour:
   message: {fileID: 161962788}
   placementRoot: {fileID: 635891084}
   viewingCamera: {fileID: 1003}
-  panelOffset: {x: 0, y: -0.22, z: 0.35}
+  panelOffset: {x: 0, y: 0.12, z: 0.35}
   panelSize: {x: 900, y: 400}
   metersPerPixel: 0.00065
   fontSize: 42
@@ -2145,12 +2145,12 @@ MonoBehaviour:
       m_Name: HMD Tracking State
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: e7870632-af7d-4718-9053-cbc56e22e8c0
+      m_Id: 3e007c8a-d29f-417a-99ed-8f2d9345c9ac
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 378c485e-86e6-45fa-bee6-6bafc6ed0cec
+        m_Id: 0e58cb9c-65d2-4564-a006-87de39fbb788
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 

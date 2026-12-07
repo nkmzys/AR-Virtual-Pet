@@ -22,7 +22,7 @@ public static class ExperimentARGlassesBuild
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ExperimentARGlassesSetup.ScenePath },
-                locationPathName = directory + "/20261124_Experiment1_ARGlasses_x2.apk",
+                locationPathName = directory + "/20261202_Experiment1_ARGlasses_x2_small_background.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             });
