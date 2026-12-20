@@ -16,7 +16,9 @@ public class HealthBehaviorInputUI : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureRuntimeUi()
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Experiment1Text" || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Experiment1ARGlasses") return;
+        string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (sceneName == "Experiment1Text" || sceneName == "Experiment1ARGlasses" ||
+            sceneName == "Experiment1ARGlassesAppTest") return;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (FindAnyObjectByType<HealthBehaviorNativePhoneUI>(

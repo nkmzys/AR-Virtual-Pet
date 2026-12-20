@@ -14,6 +14,16 @@ namespace Experiment1
         private double finishDeadline;
         private bool waitingWasShown;
 
+        // Record flow events through the same CSV/relay as existing intervention events.
+        public void RecordFlowEvent(string name, DateTimeOffset timestamp) => ExperimentEvent?.Invoke(name, timestamp);
+        public void ShowReceivedPrompt() => TryShowPrompt();
+        public void ResetIntervention()
+        {
+            finishDeadline = 0;
+            waitingWasShown = false;
+            ChangeState(InterventionState.Waiting);
+        }
+
         [ContextMenu("Show Notification (Local Preview)")]
         public void ShowNotification()
         {

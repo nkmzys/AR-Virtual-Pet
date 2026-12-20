@@ -11,6 +11,13 @@ public sealed class ExperimentInterventionDogBridge : MonoBehaviour
     private bool accepted;
     private bool hasFinishedIntervention;
 
+    public void ResetForExperiment()
+    {
+        accepted = false;
+        hasFinishedIntervention = false;
+        if (dog != null) dog.SetInterventionBehavior(InterventionDogBehavior.Idle);
+    }
+
     private void OnEnable()
     {
         if (controller == null || dog == null)

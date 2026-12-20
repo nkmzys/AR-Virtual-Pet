@@ -29,6 +29,25 @@ namespace Experiment1.ARGlasses
         private readonly Dictionary<TrackableId, Acquisition> acquisitions = new();
         private sealed class Acquisition { public int samples; public Vector3 lastPosition; public bool placed; }
         public bool HasPlacement { get; private set; }
+        private bool contentAllowed = true;
+        private bool showText = true;
+        private Vector3 lockedLocalPosition;
+        private Quaternion lockedLocalRotation;
+        public void SetTextAllowed(bool allowed) { showText = allowed; SetVisible(HasPlacement && contentAllowed); }
+        public void RestartPlacement()
+        {
+            acquisitions.Clear();
+            HasPlacement = false;
+            SetVisible(false);
+            if (guideRoot != null) guideRoot.gameObject.SetActive(true);
+            if (imageManager != null && !imageManager.enabled) imageManager.enabled = true;
+        }
+
+        public void SetContentAllowed(bool allowed)
+        {
+            contentAllowed = allowed;
+            SetVisible(HasPlacement && allowed);
+        }
 
         private void Awake()
         {
@@ -56,7 +75,7 @@ namespace Experiment1.ARGlasses
         // Shared by actual tracking and the Editor verifier; no camera-follow fallback.
         public void ProcessObservation(TrackableId id, string name, TrackingState state, Pose pose)
         {
-            if (name != markerName || placementRoot == null) return;
+            if (HasPlacement || name != markerName || placementRoot == null) return;
             if (state != TrackingState.Tracking) { acquisitions.Remove(id); return; }
             if (!acquisitions.TryGetValue(id, out var acquisition))
                 acquisitions[id] = acquisition = new Acquisition();
@@ -70,15 +89,24 @@ namespace Experiment1.ARGlasses
             forward = Vector3.ProjectOnPlane(forward, Vector3.up);
             var rotation = forward.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity;
             placementRoot.SetPositionAndRotation(position, rotation * Quaternion.Euler(0, yawOffset, 0));
+            lockedLocalPosition = placementRoot.localPosition;
+            lockedLocalRotation = placementRoot.localRotation;
             acquisition.placed = true;
             HasPlacement = true;
-            SetVisible(true);
+            SetVisible(contentAllowed);
             if (guideRoot != null) guideRoot.gameObject.SetActive(false);
             Debug.Log("[GlassesMarkerPlacement] Marker placed at " + position);
 
         }
     private void LateUpdate()
     {
+        if (HasPlacement)
+        {
+            if (placementRoot != null)
+                placementRoot.SetLocalPositionAndRotation(lockedLocalPosition, lockedLocalRotation);
+            if (imageManager != null && imageManager.enabled) imageManager.enabled = false;
+            return;
+        }
         if (!showScanningGuide || HasPlacement || guideRoot == null)
         {
             return;
@@ -152,7 +180,7 @@ namespace Experiment1.ARGlasses
         private void SetVisible(bool visible)
         {
             foreach (var renderer in dogRenderers) if (renderer != null) renderer.enabled = visible;
-            if (textCanvas != null) textCanvas.enabled = visible;
+            if (textCanvas != null) textCanvas.enabled = visible && showText;
         }
     }
 }

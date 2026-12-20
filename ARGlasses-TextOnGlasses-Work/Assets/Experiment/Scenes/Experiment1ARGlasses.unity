@@ -1700,7 +1700,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1.2
+  m_Intensity: 3
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1973,7 +1973,7 @@ MonoBehaviour:
   message: {fileID: 161962788}
   placementRoot: {fileID: 635891084}
   viewingCamera: {fileID: 1003}
-  panelOffset: {x: 0, y: 0.12, z: 0.35}
+  panelOffset: {x: 0, y: 0.3, z: 0.22}
   panelSize: {x: 900, y: 400}
   metersPerPixel: 0.00065
   fontSize: 42
@@ -2145,12 +2145,12 @@ MonoBehaviour:
       m_Name: HMD Tracking State
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 3e007c8a-d29f-417a-99ed-8f2d9345c9ac
+      m_Id: c1fdb9b7-934f-4023-90ca-988fa72e43e3
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 0e58cb9c-65d2-4564-a006-87de39fbb788
+        m_Id: 571fe4b8-71e9-481e-8e31-58d901be3b3d
         m_Path: <XRHMD>/trackingState
         m_Interactions: 
         m_Processors: 

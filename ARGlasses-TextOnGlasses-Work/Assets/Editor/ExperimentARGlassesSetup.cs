@@ -119,7 +119,7 @@ public static class ExperimentARGlassesSetup
         foreach (var renderer in dog.GetComponentsInChildren<Renderer>(true)) renderer.enabled = false;
         textCanvas.enabled = false;
         var light = new GameObject("Dog Light", typeof(Light)).GetComponent<Light>();
-        light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(45, -30, 0);
+        light.type = LightType.Directional; light.intensity = 3.0f; light.transform.rotation = Quaternion.Euler(45, -30, 0);
         RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.65f, 0.65f, 0.65f);
         EditorSceneManager.SaveScene(scene);
         ConfigureScene();

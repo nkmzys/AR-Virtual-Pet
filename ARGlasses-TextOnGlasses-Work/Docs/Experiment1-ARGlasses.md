@@ -1,5 +1,7 @@
 ﻿# 実験① ARグラス条件
 
+> この文書は過去版の設定・検証記録を含む。現行のx2、ライト3.00、疑似通知の試用版と実機検証状況は `TextOnGlasses-Variant.md` を参照。
+
 ## 作業先
 
 - Branch: `experiment1-ar-glasses`（experiment1-base系）
