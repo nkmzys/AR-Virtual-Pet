@@ -35,7 +35,7 @@ public static class ExperimentARGlassesBuild
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { TestScenePath },
-                locationPathName = directory + "/20261219_app_test_ar_glasses_text_profiles.apk",
+                locationPathName = directory + "/20261221_app_test_ar_glasses_rotation_notification.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.None
             });

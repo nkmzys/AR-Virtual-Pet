@@ -8,4 +8,5 @@ CN研究会用のモバイルAR条件について、次のMarkdownファイル�
 1. C:\Users\yasun\unity\AR Pets\AR-Virtual-Pet-experiment1-mobile-ar\Docs\MobileAR-20261220-Implementation-Request.md
 2. C:\Users\yasun\unity\AR Pets\AR-Virtual-Pet-experiment1-mobile-ar\Docs\Experiment1-MobileAR.md
 3. C:\Users\yasun\unity\AR Pets\AR-Virtual-Pet-experiment1-mobile-ar\Docs\Experiment1-PCLogs.md
+4. C:\Users\yasun\unity\AR Pets\AR-Virtual-Pet-experiment1-mobile-ar\Docs\MobileAR-20261220-UI-Spec.md
 ```

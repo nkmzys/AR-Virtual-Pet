@@ -275,28 +275,42 @@ namespace Experiment1.ARGlasses
                     Place(notification, dateText, 0, (int)(h * .23f), w, (int)(h * .05f));
                     using var card = new AndroidJavaObject("android.widget.FrameLayout", activity);
                     using (var cardBg = Rounded(unchecked((int)0xfff9fbfc), 20 * density)) card.Call("setBackground", cardBg);
-                    int cw = (int)(w * .88f), ch = (int)(h * .35f);
-                    int iconSize = (int)Mathf.Min(cw * .14f, ch * .18f);
+                    int cw = (int)(w * .88f);
+                    int previousCardHeight = (int)(h * .35f);
+                    int iconSize = (int)Mathf.Min(cw * .14f, previousCardHeight * .18f);
+                    int headerTop = (int)(previousCardHeight * .06f);
                     using var icon = new AndroidJavaObject("android.widget.ImageView", activity);
                     using (var assets = activity.Call<AndroidJavaObject>("getAssets"))
                     using (var input = assets.Call<AndroidJavaObject>("open", "images/HealthcareAppIconBlue.png"))
                     using (var drawableClass = new AndroidJavaClass("android.graphics.drawable.Drawable"))
                     using (var iconDrawable = drawableClass.CallStatic<AndroidJavaObject>("createFromStream", input, "healthcare"))
                         icon.Call("setImageDrawable", iconDrawable);
-                    Place(card, icon, (int)(cw * .06f), (int)(ch * .06f), iconSize, iconSize);
+                    Place(card, icon, (int)(cw * .06f), headerTop, iconSize, iconSize);
                     using var title = Label("健康管理アプリ", unchecked((int)0xff344e62), 18, true);
                     title.Call("setGravity", 0x13);
-                    Place(card, title, (int)(cw * .23f), (int)(ch * .06f), (int)(cw * .70f), iconSize);
+                    Place(card, title, (int)(cw * .23f), headerTop, (int)(cw * .70f), iconSize);
                     using var body = Label("健康管理アプリからのお知らせです。\nARグラスをかけて、\n「アプリを開く」を押してください。", unchecked((int)0xff344e62), 16, false);
                     body.Call("setGravity", 0x33);
-                    Place(card, body, (int)(cw * .06f), (int)(ch * .27f), (int)(cw * .88f), (int)(ch * .42f));
+                    int bodyWidth = (int)(cw * .88f);
+                    using (var measureSpec = new AndroidJavaClass("android.view.View$MeasureSpec"))
+                    {
+                        int exactWidth = measureSpec.CallStatic<int>("makeMeasureSpec", bodyWidth, 0x40000000);
+                        int unspecifiedHeight = measureSpec.CallStatic<int>("makeMeasureSpec", 0, 0);
+                        body.Call("measure", exactWidth, unspecifiedHeight);
+                    }
+                    int bodyHeight = body.Call<int>("getMeasuredHeight");
+                    int bodyTop = headerTop + iconSize + Mathf.RoundToInt(10 * density);
+                    Place(card, body, (int)(cw * .06f), bodyTop, bodyWidth, bodyHeight);
                     openButton = new AndroidJavaObject("android.widget.Button", activity);
                     openButton.Call("setText", "アプリを開く"); openButton.Call("setAllCaps", false);
                     RoundedPhoneFont.Apply(activity, openButton);
                     openButton.Call("setTextColor", unchecked((int)0xff344e62));
                     using (var buttonBg = Rounded(unchecked((int)0xffacd4e8), 14 * density)) openButton.Call("setBackground", buttonBg);
                     openListener = new OpenListener(this); openButton.Call("setOnClickListener", openListener);
-                    Place(card, openButton, (int)(cw * .08f), (int)(ch * .76f), (int)(cw * .84f), (int)(ch * .18f));
+                    int buttonTop = bodyTop + bodyHeight + Mathf.RoundToInt(12 * density);
+                    int buttonHeight = Mathf.Max(Mathf.RoundToInt(48 * density), (int)(previousCardHeight * .18f));
+                    int ch = buttonTop + buttonHeight + Mathf.RoundToInt(14 * density);
+                    Place(card, openButton, (int)(cw * .08f), buttonTop, (int)(cw * .84f), buttonHeight);
                     Place(notification, card, (w - cw) / 2, (int)(h * .36f), cw, ch);
                     Place(root, notification, 0, 0, -1, -1);
                     using var rootParams = new AndroidJavaObject("android.widget.FrameLayout$LayoutParams", -1, -1);

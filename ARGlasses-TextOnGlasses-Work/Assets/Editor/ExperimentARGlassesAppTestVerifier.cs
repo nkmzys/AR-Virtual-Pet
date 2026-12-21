@@ -103,6 +103,19 @@ public static class ExperimentARGlassesAppTestVerifier
                     Require(Events.Contains("notification_ignored_busy"), "Duplicate notification not ignored.");
                     var positionRoot = (Transform)new SerializedObject(placement).FindProperty("placementRoot").objectReferenceValue;
                     var fixedPosition = positionRoot.position;
+                    var controls = UnityEngine.Object.FindAnyObjectByType<GlassesPhoneControls>();
+                    var dog = UnityEngine.Object.FindAnyObjectByType<HealthBehaviorAnimationController>();
+                    Require(controls != null && dog != null && dog.transform.parent.name == "Dog Rotation Adjustment", "Dog rotation pivot missing.");
+                    var pivot = dog.transform.parent;
+                    var originalDogRotation = dog.transform.localRotation;
+                    var originalTextPosition = presenter.transform.position;
+                    controls.SetDogRotation(new Vector3(10, -25, 15));
+                    Require(Quaternion.Angle(pivot.localRotation, Quaternion.Euler(10, -25, 15)) < .01f &&
+                        Quaternion.Angle(dog.transform.localRotation, originalDogRotation) < .01f,
+                        "Dog angle must adjust the pivot without changing the original dog rotation.");
+                    Require(positionRoot.position == fixedPosition && presenter.transform.position == originalTextPosition,
+                        "Dog rotation must not move the placement or text panel.");
+                    controls.SetDogRotation(Vector3.zero);
                     positionRoot.localPosition += Vector3.one;
                     typeof(GlassesMarkerPlacement).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(placement, null);
                     Require(positionRoot.position == fixedPosition, "Locked placement was not restored.");

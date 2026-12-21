@@ -21,6 +21,9 @@ namespace Experiment1.ARGlasses
         private readonly ConcurrentQueue<(int index, int value)> settingsChanges = new();
         private GlassesTextPresenter presenter;
         private Light dogLight;
+        private Transform dogRotationPivot;
+        private Vector3 dogRotationDegrees;
+        public Vector3 DogRotationDegrees => dogRotationDegrees;
         private Font previewFont;
         private void Awake()
         {
@@ -30,11 +33,27 @@ namespace Experiment1.ARGlasses
                 if (presenter != null) presenter.SetDisplayScale(0.5f);
                 var lightObject = GameObject.Find("Dog Light");
                 if (lightObject != null) dogLight = lightObject.GetComponent<Light>();
+                var dog = FindAnyObjectByType<HealthBehaviorAnimationController>();
+                if (dog != null)
+                {
+                    var dogTransform = dog.transform;
+                    dogRotationPivot = new GameObject("Dog Rotation Adjustment").transform;
+                    dogRotationPivot.SetParent(dogTransform.parent, false);
+                    dogRotationPivot.localPosition = dogTransform.localPosition;
+                    dogRotationPivot.localRotation = Quaternion.identity;
+                    dogTransform.SetParent(dogRotationPivot, true);
+                }
             }
             previewFont = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "sans-serif" }, 42);
             if (previewFont != null) foreach (var label in previewCanvas.GetComponentsInChildren<Text>(true)) label.font = previewFont;
         }
         private void OnDestroy() { if (previewFont != null) Destroy(previewFont); }
+        public void SetDogRotation(Vector3 degrees)
+        {
+            dogRotationDegrees = new Vector3(Mathf.Clamp(degrees.x, -180, 180),
+                Mathf.Clamp(degrees.y, -180, 180), Mathf.Clamp(degrees.z, -180, 180));
+            if (dogRotationPivot != null) dogRotationPivot.localRotation = Quaternion.Euler(dogRotationDegrees);
+        }
         private void OnEnable()
         {
             controller.StateChanged += Show;
@@ -72,6 +91,14 @@ namespace Experiment1.ARGlasses
                     presenter.SetPanelOffset(position);
                 }
                 else if (change.index == 4 && dogLight != null) dogLight.intensity = v;
+                else if (change.index >= 5 && change.index <= 7)
+                {
+                    var angles = dogRotationDegrees;
+                    if (change.index == 5) angles.x = change.value;
+                    else if (change.index == 6) angles.y = change.value;
+                    else angles.z = change.value;
+                    SetDogRotation(angles);
+                }
             }
             while (clicks.TryDequeue(out var index))
             {
@@ -79,7 +106,7 @@ namespace Experiment1.ARGlasses
                 else if (index == 1) controller.Decline();
                 else if (index == 2) controller.Complete();
                 else if (index == 3) controller.GetComponent<GlassesNotificationFlow>()?.BeginReposition();
-                else if (index == 4 && presenter != null) { presenter.ResetCurrentProfile(); if (dogLight != null) dogLight.intensity = 3f; SyncSettings(); }
+                else if (index == 4 && presenter != null) { presenter.ResetCurrentProfile(); if (dogLight != null) dogLight.intensity = 3f; SetDogRotation(Vector3.zero); SyncSettings(); }
             }
         }
         private void Show(InterventionState state)
@@ -110,15 +137,16 @@ namespace Experiment1.ARGlasses
             var p = presenter.CurrentOffset;
             int[] values = { Mathf.RoundToInt(presenter.CurrentScale * 100) - 10,
                 Mathf.RoundToInt(p.x * 100) + 50, Mathf.RoundToInt(p.y * 100) + 20,
-                Mathf.RoundToInt(p.z * 100) + 50, Mathf.RoundToInt((dogLight != null ? dogLight.intensity : 3f) * 100) };
+                Mathf.RoundToInt(p.z * 100) + 50, Mathf.RoundToInt((dogLight != null ? dogLight.intensity : 3f) * 100),
+                Mathf.RoundToInt(dogRotationDegrees.x) + 180, Mathf.RoundToInt(dogRotationDegrees.y) + 180, Mathf.RoundToInt(dogRotationDegrees.z) + 180 };
             activity.Call("runOnUiThread", new AndroidJavaRunnable(() => ApplySettingsValues(values)));
 #endif
         }
 #if UNITY_ANDROID && !UNITY_EDITOR
-        private AndroidJavaObject activity, phoneRoot, decor, settingsPanel, settingsButton, closeButton, resetButton, placementButton;
-        private readonly AndroidJavaObject[] settingLabels = new AndroidJavaObject[5];
-        private readonly AndroidJavaObject[] settingSliders = new AndroidJavaObject[5];
-        private readonly SizeListener[] sizeListeners = new SizeListener[5];
+        private AndroidJavaObject activity, phoneRoot, decor, settingsPanel, settingsScroll, settingsContent, settingsButton, closeButton, resetButton, placementButton;
+        private readonly AndroidJavaObject[] settingLabels = new AndroidJavaObject[8];
+        private readonly AndroidJavaObject[] settingSliders = new AndroidJavaObject[8];
+        private readonly SizeListener[] sizeListeners = new SizeListener[8];
         private SettingsButtonListener settingsButtonListener, closeButtonListener, resetButtonListener, placementButtonListener;
         private readonly AndroidJavaObject[] nativeButtons = new AndroidJavaObject[3];
         private readonly ClickListener[] listeners = new ClickListener[3];
@@ -184,14 +212,19 @@ namespace Experiment1.ARGlasses
                         settingsPanel = new AndroidJavaObject("android.widget.FrameLayout", activity);
                         settingsPanel.Call("setBackgroundColor", unchecked((int)0xfffff9ed));
                         settingsPanel.Call("setClickable", true);
+                        settingsScroll = new AndroidJavaObject("android.widget.ScrollView", activity);
+                        settingsContent = new AndroidJavaObject("android.widget.FrameLayout", activity);
+                        using (var contentParams = new AndroidJavaObject("android.widget.FrameLayout$LayoutParams", -1, (int)(height * 1.25f)))
+                            settingsScroll.Call("addView", settingsContent, contentParams);
+                        Place(settingsPanel, settingsScroll, 0, 0, (int)width, (int)(height * .81f));
                         placementButton = CreateButton("犬の位置を再調整");
                         placementButtonListener = new SettingsButtonListener(this, 3);
                         placementButton.Call("setOnClickListener", placementButtonListener);
-                        Place(settingsPanel, placementButton, (int)(width * .08f), (int)(height * .02f), (int)(width * .84f), (int)(height * .065f));
-                        string[] names = { "文字サイズ", "左右 X", "上下 Y", "奥行 Z", "犬のライト" };
-                        int[] maxima = { 90, 100, 100, 100, 500 };
-                        int[] initial = { 40, 50, 45, 53, 300 };
-                        for (int i = 0; i < 5; i++)
+                        Place(settingsContent, placementButton, (int)(width * .08f), (int)(height * .02f), (int)(width * .84f), (int)(height * .065f));
+                        string[] names = { "文字サイズ", "左右 X", "上下 Y", "奥行 Z", "犬のライト", "犬の角度 X", "犬の角度 Y", "犬の角度 Z" };
+                        int[] maxima = { 90, 100, 100, 100, 500, 360, 360, 360 };
+                        int[] initial = { 40, 50, 45, 53, 300, 180, 180, 180 };
+                        for (int i = 0; i < names.Length; i++)
                         {
                             var label = new AndroidJavaObject("android.widget.TextView", activity);
                             settingLabels[i] = label;
@@ -205,8 +238,8 @@ namespace Experiment1.ARGlasses
                             sizeListeners[i].onProgressChanged(slider, initial[i], false);
                             syncingSettings = false;
                             float top = .10f + i * .135f;
-                            Place(settingsPanel, label, (int)(width * .08f), (int)(height * top), (int)(width * .84f), (int)(height * .045f));
-                            Place(settingsPanel, slider, (int)(width * .08f), (int)(height * (top + .045f)), (int)(width * .84f), (int)(height * .06f));
+                            Place(settingsContent, label, (int)(width * .08f), (int)(height * top), (int)(width * .84f), (int)(height * .045f));
+                            Place(settingsContent, slider, (int)(width * .08f), (int)(height * (top + .045f)), (int)(width * .84f), (int)(height * .06f));
                         }
                         resetButton = CreateButton("初期値に戻す");
                         resetButtonListener = new SettingsButtonListener(this, 2);
@@ -253,7 +286,7 @@ namespace Experiment1.ARGlasses
                 foreach (var button in nativeButtons) button?.Dispose();
                 foreach (var slider in settingSliders) slider?.Dispose();
                 foreach (var label in settingLabels) label?.Dispose();
-                settingsButton?.Dispose(); closeButton?.Dispose(); resetButton?.Dispose(); placementButton?.Dispose(); settingsPanel?.Dispose();
+                settingsButton?.Dispose(); closeButton?.Dispose(); resetButton?.Dispose(); placementButton?.Dispose(); settingsContent?.Dispose(); settingsScroll?.Dispose(); settingsPanel?.Dispose();
                 phoneRoot?.Dispose(); decor?.Dispose();
                 phoneRoot = null;
             }));
@@ -314,8 +347,8 @@ namespace Experiment1.ARGlasses
             { this.owner = owner; this.index = index; this.caption = caption; }
             public void onProgressChanged(AndroidJavaObject seekBar, int progress, bool fromUser)
             {
-                int value = index == 0 ? progress + 10 : index == 1 || index == 3 ? progress - 50 : index == 2 ? progress - 20 : progress;
-                string suffix = index == 0 ? value + "%" : index == 4 ? (value / 100f).ToString("F2") : (value / 100f).ToString("F2") + " m";
+                int value = index == 0 ? progress + 10 : index == 1 || index == 3 ? progress - 50 : index == 2 ? progress - 20 : index >= 5 ? progress - 180 : progress;
+                string suffix = index == 0 ? value + "%" : index == 4 ? (value / 100f).ToString("F2") : index >= 5 ? value + "°" : (value / 100f).ToString("F2") + " m";
                 owner.settingLabels[index]?.Call("setText", caption + "：" + suffix);
                 if (!owner.syncingSettings) owner.settingsChanges.Enqueue((index, value));
             }
